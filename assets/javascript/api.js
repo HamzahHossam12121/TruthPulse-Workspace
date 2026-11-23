@@ -98,9 +98,13 @@
             for (const part of parts) {
               const eventMatch = part.match(/^event: (\w+)/m);
               const dataMatch = part.match(/^data: (.+)$/m);
-              if (!eventMatch || !dataMatch) continue;
+              if (!eventMatch || !dataMatch) {
+                console.log("[TruthPulse SSE raw part]:", part);
+                continue;
+              }
               try {
                 const payload = JSON.parse(dataMatch[1]);
+                console.log(`[TruthPulse SSE event: ${eventMatch[1]}]`, payload);
                 if (eventMatch[1] === "token" && typeof onToken === "function") onToken(payload.token);
                 if (eventMatch[1] === "think" && typeof onThink === "function") onThink(payload.token);
                 if (eventMatch[1] === "status" && typeof onStatus === "function") onStatus(payload.message);
@@ -109,9 +113,10 @@
                   resolved = true;
                   const err = new Error(payload.message || "AI error.");
                   err.code = payload.code;
+                  console.error("[TruthPulse SSE error event]:", err);
                   reject(err);
                 }
-              } catch { /* skip */ }
+              } catch (e) { console.error("[TruthPulse SSE parse error]:", e, part); }
             }
           }
 
